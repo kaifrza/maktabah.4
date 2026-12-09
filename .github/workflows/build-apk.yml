@@ -89,24 +89,6 @@ jobs:
           EOF2
           npx cap add android
 
-      - name: Side-by-side test install (different package name and app name)
-        run: |
-          python3 - <<'PY'
-          import re
-          p = "android/app/build.gradle"
-          s = open(p).read()
-          n = re.sub(r'applicationId\s+"com\.maktabah\.kaif"', 'applicationId "com.maktabah.kaif.test"', s, count=1)
-          assert n != s, "applicationId not found in build.gradle"
-          open(p, "w").write(n)
-          p = "android/app/src/main/res/values/strings.xml"
-          t = open(p, encoding="utf-8").read()
-          t2 = re.sub(r'(<string name="(?:app_name|title_activity_main)">)[^<]*(</string>)', r'\1Maktabah Test\2', t)
-          assert t2 != t, "app name not found in strings.xml"
-          open(p, "w", encoding="utf-8").write(t2)
-          PY
-          grep -n "applicationId\|namespace" android/app/build.gradle
-          grep -n "app_name\|title_activity_main" android/app/src/main/res/values/strings.xml
-
       - name: Bundle offline library (Supabase)
         continue-on-error: true
         run: |
